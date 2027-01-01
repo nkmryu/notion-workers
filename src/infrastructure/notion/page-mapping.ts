@@ -9,13 +9,10 @@ import type { Temporal } from "temporal-polyfill";
 import { isFullPage } from "@notionhq/client";
 
 import { DailyPage } from "../../domain/daily";
-import { HabitPage } from "../../domain/habit";
+import { parseDailyTitle } from "../../domain/daily";
 
-// 種別は type select で表され、Notion 上の選択肢名と厳密に一致させる。
-export const PAGE_TYPE_PROPERTY_NAME = "type";
-export const DAILY_TYPE_SELECT_NAME = "📝 Daily";
-// カレンダービューが日を決める date プロパティ。
-export const DAILY_DATE_PROPERTY_NAME = "date";
+// カレンダービューが日を決める日付プロパティ（2027-01-01 の再構成で date から改名）。
+export const DAILY_DATE_PROPERTY_NAME = "日付";
 
 type Row = QueryDataSourceResponse["results"][number];
 type PageProperties = PageObjectResponse["properties"];
@@ -88,8 +85,10 @@ export function toDailyPage(row: Row): DailyPage {
   });
 }
 
-export function toHabitPage(row: Row): HabitPage {
-  const page = requireFullPage(row);
+// Daily データベースには四半期ページ（26.Q4 など）も入る。日付タイトルか空タイトル
+// （テンプレート適用中）の行だけが Daily で、それ以外は処理対象にしない。
+export function isDailyRow(row: Row): boolean {
+  const title = parseTitle(requireFullPage(row).properties);
 
-  return HabitPage.fromRecord({ id: page.id, title: parseTitle(page.properties) });
+  return title === "" || parseDailyTitle(title) !== null;
 }
