@@ -10,8 +10,8 @@ import {
   createDateProperty,
   createTitleProperty,
   parseDataSourceTitleKey,
+  isDailyRow,
   toDailyPage,
-  toHabitPage,
 } from "./page-mapping";
 
 // SDK のレスポンス型は全フィールド必須なので、テストで検証する項目だけを持つ最小フィクスチャを型へ合わせる。
@@ -96,7 +96,7 @@ describe("toDailyPage", () => {
   });
 
   it("日付でも空でもないタイトルは失敗する", () => {
-    // Daily 種別のページにメモのタイトルが付いた不整合を黙って処理しないことを保証する。
+    // 日付タイトルでないページを Daily として黙って処理しないことを保証する。
     expect(function () {
       toDailyPage(createRow("メモ"));
     }).toThrow("Daily のタイトルが日付形式ではありません: メモ");
@@ -112,28 +112,18 @@ describe("toDailyPage", () => {
   });
 });
 
-describe("toHabitPage", () => {
-  it("タイトルの日付を習慣ページの日付にする", () => {
-    // 習慣データベースの行を、タイトルが示す日の習慣ページとして読むことを保証する。
-    expect(toHabitPage(createRow("26.07.22（水）", { id: "habit" }))).toMatchObject({
-      id: "habit",
-      title: "26.07.22（水）",
-      date: Temporal.PlainDate.from("2026-07-22"),
-    });
+describe("isDailyRow", () => {
+  it("日付タイトルの行は Daily", () => {
+    expect(isDailyRow(createRow("27.01.01（金）"))).toBe(true);
   });
 
-  it("日付として読めないタイトルの行は、日付を持たない習慣ページにする", () => {
-    // 種別の列が無い習慣データベースで、メモの行を失敗させないことを保証する。
-    expect(toHabitPage(createRow("メモ")).date).toBeNull();
+  it("空タイトルの行は Daily（テンプレート適用中）", () => {
+    expect(isDailyRow(createRow(""))).toBe(true);
   });
 
-  it("ページ詳細以外の行は失敗する", () => {
-    // 部分レスポンスを日付の無い行として黙って読み飛ばさないことを保証する。
-    const row = { object: "page", id: "partial" } as unknown as PageObjectResponse;
-
-    expect(function () {
-      toHabitPage(row);
-    }).toThrow("query 結果にページ以外が含まれています: partial");
+  it("四半期ページの行は Daily ではない", () => {
+    // 26.Q4 などの四半期ページを処理対象に含めないことを保証する。
+    expect(isDailyRow(createRow("26.Q4"))).toBe(false);
   });
 });
 
