@@ -93,23 +93,16 @@ export class DailyPage {
     return this.date.equals(date);
   }
 
-  // 今日より前の日は書き終えている。今日の分は書きかけなのでロックしない。
-  isEnded(today: Temporal.PlainDate): boolean {
-    return Temporal.PlainDate.compare(this.date, today) < 0;
-  }
-
-  // 今日の分はタイトルを整え、終了した日は閉じる。操作は順に適用する。
-  // まとめの置き場になる締めの日の Daily（awaitsDigest）は、まとめを書き終えた段階が閉じるので、ここでは閉じない。
-  decideActions(today: Temporal.PlainDate, awaitsDigest = false): readonly PageAction[] {
-    if (this.isOn(today)) {
-      return this.title === this.expectedTitle
-        ? []
-        : [{ type: PAGE_ACTION_TYPE.rename, title: this.expectedTitle }];
+  // 今日の分のタイトルだけを整える。過去日はロックしない。
+  // 四半期ページへの統合を手作業で行うため、ロックすると解除の手間が増える（2027-01-01 の再構成）。
+  decideActions(today: Temporal.PlainDate): readonly PageAction[] {
+    if (!this.isOn(today)) {
+      return [];
     }
 
-    return this.isEnded(today) && !this.isLocked && !awaitsDigest
-      ? [{ type: PAGE_ACTION_TYPE.lock }]
-      : [];
+    return this.title === this.expectedTitle
+      ? []
+      : [{ type: PAGE_ACTION_TYPE.rename, title: this.expectedTitle }];
   }
 }
 
