@@ -2,7 +2,7 @@
 
 Notion の Daily データベースを毎日整える GitHub Actions ジョブと、そのローカル CLI。ジョブは Cloudflare Workers の Cron（`cron/`）が毎日起動する。今日の Daily の作成とタイトルの整形だけを 1 回の実行で行う。Notion API へは `@notionhq/client` でアクセスする。
 
-> **2027-01-01 一時停止中**: Notion 再構成（習慣の Daily プロパティ統合・四半期ページ化）に合わせるため、workflow の job に `if: false` を付け、schedule をコメントアウトし、Cloudflare Cron（notion-workers-cron）のスケジュールも削除した。再開時はこの3つを戻す。
+> **2027-01-02 再開**: GitHub workflow ファイルは削除済み（App に Workflows 権限が無く復旧不可）。代わりに Cloudflare Worker `notion-daily-worker` が直接 Notion API を叩いて今日の Daily を作る形で再開した（Cron: JST 2:23 / 7:23）。このリポジトリのコードはローカル CLI として残る。
 
 ## まず動かす
 
