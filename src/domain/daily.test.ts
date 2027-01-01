@@ -28,22 +28,15 @@ describe("Daily のアクション決定", () => {
     ).toEqual([]);
   });
 
-  it("過去日の未ロック Daily をロックする", () => {
-    // 終了した日のページを編集不可にすることを保証する。
+  it("過去日の Daily には何もしない", () => {
+    // 四半期ページへの統合を手作業で行うため、過去日をロックしないことを保証する。
     expect(
       daily("2026-07-21", { title: "26.07.21（火）", isLocked: false }).decideActions(today),
-    ).toEqual([{ type: "lock" }]);
-  });
-
-  it("過去日のロック済み Daily には何もしない", () => {
-    // ロック済みページへ PATCH を重ねないことを保証する。
-    expect(
-      daily("2026-07-21", { title: "26.07.21（火）", isLocked: true }).decideActions(today),
     ).toEqual([]);
   });
 
   it("未来の日付の Daily には何もしない", () => {
-    // 先に作られた未来日のページをロックもリネームもしないことを保証する。
+    // 先に作られた未来日のページをリネームしないことを保証する。
     expect(
       daily("2026-07-23", { title: "26.07.23（木）", isLocked: false }).decideActions(today),
     ).toEqual([]);
@@ -78,7 +71,7 @@ describe("DailyPage.fromRecord", () => {
   });
 
   it("日付でも空でもないタイトルは生成できない", () => {
-    // Daily 種別のページにメモのタイトルが付いた不整合を黙って処理しないことを保証する。
+    // 日付タイトルでないページを Daily として黙って処理しないことを保証する。
     expect(function () {
       DailyPage.fromRecord({ id: "daily", createdTime: "2026-07-20T03:00:00.000Z", title: "メモ", isLocked: false });
     }).toThrow("Daily のタイトルが日付形式ではありません: メモ");
